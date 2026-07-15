@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Well Do You Know Hailey?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700;6..96,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1035;
+    --ink-2:#2C1A55;
+    --plum:#4A2472;
+    --lilac:#B892E8;
+    --blush:#F2A2C0;
+    --gold:#E8C468;
+    --cream:#FBF6EF;
+    --line:rgba(232,196,104,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 15% -10%, #3A1E60 0%, transparent 60%),
+      radial-gradient(900px 600px at 95% 110%, #5C2A6E 0%, transparent 55%),
+      var(--ink);
+    color:var(--cream);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    padding:28px 20px 80px;
+  }
+
+  header{max-width:1240px;margin:0 auto 24px;text-align:center}
+  .eyebrow{
+    font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--gold);font-weight:600;margin-bottom:10px;
+  }
+  h1{
+    font-family:'Bodoni Moda',serif;font-weight:900;
+    font-size:clamp(32px,5.4vw,64px);line-height:.98;letter-spacing:-.01em;
+  }
+  h1 em{color:var(--blush);font-style:italic;font-weight:400}
+  .sub{margin-top:14px;color:var(--lilac);font-size:13px;letter-spacing:.04em;line-height:1.6}
+  .sub b{color:var(--cream);font-weight:600}
+  .rule{width:120px;height:1px;margin:18px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+  .bar{max-width:1240px;margin:0 auto 22px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  button{
+    font-family:'Inter',sans-serif;font-size:12px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;
+    padding:11px 20px;border-radius:2px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--cream);
+    transition:background .18s,color .18s,border-color .18s;
+  }
+  button:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+  button:focus-visible{outline:2px solid var(--blush);outline-offset:2px}
+  button.on{background:var(--blush);color:var(--ink);border-color:var(--blush)}
+
+  .board{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .cat{
+    background:var(--plum);border:1px solid var(--line);
+    padding:20px 12px;min-height:92px;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:'Bodoni Moda',serif;font-weight:700;
+    font-size:15px;line-height:1.2;letter-spacing:.02em;text-transform:uppercase;
+  }
+  .tile{
+    background:var(--ink-2);border:1px solid var(--line);
+    aspect-ratio:1/.62;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Bodoni Moda',serif;font-weight:700;
+    font-size:clamp(22px,2.6vw,38px);color:var(--gold);cursor:pointer;
+    transition:transform .12s,background .18s,color .18s;user-select:none;
+  }
+  .tile:hover{background:var(--gold);color:var(--ink);transform:scale(1.02)}
+  .tile:focus-visible{outline:2px solid var(--blush);outline-offset:-4px}
+  .tile.done{background:rgba(255,255,255,.03);color:rgba(255,255,255,.12);cursor:default;transform:none}
+  .tile.done:hover{background:rgba(255,255,255,.03);color:rgba(255,255,255,.12)}
+
+  .veil{
+    position:fixed;inset:0;background:rgba(12,6,26,.94);
+    display:none;align-items:center;justify-content:center;padding:24px;z-index:50;
+    overflow-y:auto;
+  }
+  .veil.show{display:flex}
+  .card{
+    background:var(--plum);border:1px solid var(--gold);
+    max-width:860px;width:100%;padding:48px 40px;text-align:center;
+  }
+  .card .val{
+    font-family:'Bodoni Moda',serif;font-size:13px;letter-spacing:.3em;
+    color:var(--gold);text-transform:uppercase;margin-bottom:24px;
+  }
+  .q{
+    font-family:'Bodoni Moda',serif;font-weight:400;
+    font-size:clamp(24px,3.4vw,40px);line-height:1.28;
+  }
+  .judge{
+    margin-top:38px;padding-top:28px;border-top:1px solid var(--line);
+  }
+  .judge .lbl{
+    font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+    color:var(--blush);margin-bottom:6px;font-weight:600;
+  }
+  .judge .lbl2{
+    font-size:12px;color:var(--lilac);margin-bottom:20px;
+  }
+  .who{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+  .who button{padding:12px 16px;font-size:12px;letter-spacing:.06em}
+  .card .acts{margin-top:30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .card .acts button{opacity:.7}
+  .card .acts button:hover{opacity:1}
+
+  .editor{display:none;max-width:1240px;margin:34px auto 0}
+  .editor.show{display:block}
+  .editor h2{font-family:'Bodoni Moda',serif;font-size:26px;margin-bottom:6px}
+  .editor .hint{color:var(--lilac);font-size:13px;margin-bottom:26px}
+  .grp{border-top:1px solid var(--line);padding:22px 0}
+  .grp .name{
+    font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--gold);font-weight:600;margin-bottom:16px;
+  }
+  .row{display:grid;grid-template-columns:56px 1fr;gap:10px;margin-bottom:9px;align-items:center}
+  .row .pts{font-family:'Bodoni Moda',serif;font-size:17px;color:var(--blush);text-align:right}
+  input{
+    width:100%;padding:11px 13px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.13);color:var(--cream);
+    font-family:'Inter',sans-serif;font-size:13px;
+  }
+  input:focus{outline:none;border-color:var(--gold);background:rgba(255,255,255,.09)}
+  input::placeholder{color:rgba(255,255,255,.28)}
+  .cat-in{
+    font-family:'Bodoni Moda',serif;font-size:15px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.02em;margin-bottom:14px;
+  }
+
+  .scores{max-width:1240px;margin:34px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .p{border:1px solid var(--line);padding:16px 12px;text-align:center;background:rgba(255,255,255,.03)}
+  .p.lead{border-color:var(--gold);background:rgba(232,196,104,.08)}
+  .p .nm{font-family:'Bodoni Moda',serif;font-size:16px;font-weight:700;margin-bottom:8px}
+  .p .sc{font-family:'Bodoni Moda',serif;font-size:30px;color:var(--gold);margin-bottom:10px}
+  .p .adj{display:flex;gap:5px;justify-content:center}
+  .p .adj button{padding:5px 11px;font-size:11px;letter-spacing:0}
+
+  @media(max-width:760px){
+    .board{gap:4px}
+    .cat{padding:12px 5px;font-size:9.5px;min-height:66px}
+    .tile{font-size:16px}
+    .card{padding:30px 20px}
+    .who button{padding:10px 13px;font-size:11px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Bachelorette Edition</div>
+  <h1>How well do you know <em>Hailey</em>?</h1>
+  <div class="sub">
+    <b>Hailey is the judge.</b> Pick a tile, read the question, everyone guesses.<br>
+    Hailey decides who got it right. Tap her name to give her the points.
+  </div>
+  <div class="rule"></div>
+</header>
+
+<div class="bar">
+  <button id="editBtn">Edit questions</button>
+  <button id="resetBtn">Reset board</button>
+  <button id="zeroBtn">Reset scores</button>
+</div>
+
+<div class="board" id="board"></div>
+<div class="scores" id="scores"></div>
+
+<div class="editor" id="editor">
+  <h2>Edit the questions</h2>
+  <p class="hint">Swap in inside jokes. Saves automatically as you type. No answers needed, Hailey is the answer key.</p>
+  <div id="editRows"></div>
+</div>
+
+<div class="veil" id="veil">
+  <div class="card">
+    <div class="val" id="mVal"></div>
+    <div class="q" id="mQ"></div>
+    <div class="judge">
+      <div class="lbl">Hailey, who got it?</div>
+      <div class="lbl2">Tap a name to award the points. Tap more than one for a tie.</div>
+      <div class="who" id="mWho"></div>
+    </div>
+    <div class="acts">
+      <button id="nobodyBtn">Nobody got it</button>
+      <button id="closeBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PLAYERS = ["Jackie","Maddy","Jess","Nikki","Sophia","Daniella","Vanessa"];
+const VALUES = [100,200,300,400,500];
+
+const DEFAULT = [
+  { cat:"Hailey & Drew", qs:[
+    "Where did Hailey and Drew meet?",
+    "Where did they go on their first date?",
+    "Who said 'I love you' first?",
+    "What month did Drew propose?",
+    "What is Hailey's favorite thing about Drew?"
+  ]},
+  { cat:"Peak Hailey", qs:[
+    "What is Hailey's drink order?",
+    "What phrase does Hailey say constantly?",
+    "What show has she rewatched too many times?",
+    "What is Hailey irrationally scared of?",
+    "What is the most Hailey thing she has ever done?"
+  ]},
+  { cat:"The Past", qs:[
+    "What was Hailey's first job?",
+    "What was her most regrettable phase?",
+    "Where did she grow up?",
+    "What did she want to be when she was little?",
+    "What is her worst haircut story?"
+  ]},
+  { cat:"Hot Takes", qs:[
+    "What food does Hailey refuse to eat?",
+    "What is her most controversial opinion?",
+    "What does she claim she is great at but is not?",
+    "What is her toxic trait?",
+    "What is the one thing she will always be late for?"
+  ]},
+  { cat:"The Girls", qs:[
+    "Which of us has Hailey known the longest?",
+    "Who is most likely to cry at the wedding?",
+    "Who does Hailey text the most?",
+    "Who would Hailey call to bail her out of jail?",
+    "Who is most likely to lose a shoe tonight?"
+  ]}
+];
+
+const KEY = "haileyJudge_v1";
+let data, done, scores;
+
+function load(){
+  const saved = localStorage.getItem(KEY);
+  if(saved){
+    try{
+      const p = JSON.parse(saved);
+      data = p.data; done = new Set(p.done||[]); scores = p.scores||{};
+    }catch(e){ fresh(); }
+  } else fresh();
+  PLAYERS.forEach(p => { if(!(p in scores)) scores[p]=0; });
+}
+function fresh(){
+  data = JSON.parse(JSON.stringify(DEFAULT));
+  done = new Set();
+  scores = {};
+  PLAYERS.forEach(p => scores[p]=0);
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify({data, done:[...done], scores})); }
+
+const board = document.getElementById("board");
+function drawBoard(){
+  board.innerHTML = "";
+  data.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "cat";
+    d.textContent = c.cat;
+    board.appendChild(d);
+  });
+  VALUES.forEach((v,r) => {
+    data.forEach((c,ci) => {
+      const id = ci+"-"+r;
+      const t = document.createElement("button");
+      t.className = "tile" + (done.has(id) ? " done" : "");
+      t.textContent = v;
+      t.setAttribute("aria-label", c.cat + ", " + v + " points");
+      if(!done.has(id)) t.onclick = () => open(ci,r,v,id);
+      board.appendChild(t);
+    });
+  });
+}
+
+const veil = document.getElementById("veil");
+const mVal = document.getElementById("mVal");
+const mQ = document.getElementById("mQ");
+const mWho = document.getElementById("mWho");
+let cur = null, curVal = 0;
+
+function open(ci,r,v,id){
+  cur = id; curVal = v;
+  mVal.textContent = data[ci].cat + " · " + v;
+  mQ.textContent = data[ci].qs[r];
+  mWho.innerHTML = "";
+  PLAYERS.forEach(p => {
+    const b = document.createElement("button");
+    b.textContent = p;
+    b.onclick = () => {
+      scores[p] += curVal;
+      b.classList.add("on");
+      b.disabled = true;
+      save(); drawScores();
+    };
+    mWho.appendChild(b);
+  });
+  veil.classList.add("show");
+}
+document.getElementById("nobodyBtn").onclick = close;
+document.getElementById("closeBtn").onclick = close;
+veil.onclick = e => { if(e.target===veil) close(); };
+document.addEventListener("keydown", e => { if(e.key==="Escape" && veil.classList.contains("show")) close(); });
+function close(){
+  if(cur){ done.add(cur); save(); drawBoard(); }
+  veil.classList.remove("show");
+  cur = null;
+}
+
+const sc = document.getElementById("scores");
+function drawScores(){
+  const max = Math.max(...PLAYERS.map(p => scores[p]));
+  sc.innerHTML = "";
+  PLAYERS.forEach(p => {
+    const d = document.createElement("div");
+    d.className = "p" + (max > 0 && scores[p] === max ? " lead" : "");
+    d.innerHTML =
+      '<div class="nm">'+p+'</div>' +
+      '<div class="sc">'+scores[p]+'</div>' +
+      '<div class="adj">' +
+        '<button data-p="'+p+'" data-v="100">+100</button>' +
+        '<button data-p="'+p+'" data-v="-100">&minus;100</button>' +
+      '</div>';
+    sc.appendChild(d);
+  });
+  sc.querySelectorAll("button").forEach(b => {
+    b.onclick = () => {
+      scores[b.dataset.p] += parseInt(b.dataset.v,10);
+      save(); drawScores();
+    };
+  });
+}
+
+const editor = document.getElementById("editor");
+const editRows = document.getElementById("editRows");
+document.getElementById("editBtn").onclick = e => {
+  editor.classList.toggle("show");
+  e.target.classList.toggle("on");
+  if(editor.classList.contains("show")) editor.scrollIntoView({behavior:"smooth"});
+};
+function drawEditor(){
+  editRows.innerHTML = "";
+  data.forEach((c,ci) => {
+    const g = document.createElement("div");
+    g.className = "grp";
+    const label = document.createElement("div");
+    label.className = "name";
+    label.textContent = "Category " + (ci+1);
+    g.appendChild(label);
+
+    const catIn = document.createElement("input");
+    catIn.className = "cat-in";
+    catIn.value = c.cat;
+    catIn.oninput = () => { data[ci].cat = catIn.value; save(); drawBoard(); };
+    g.appendChild(catIn);
+
+    c.qs.forEach((q,r) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      const pts = document.createElement("div");
+      pts.className = "pts";
+      pts.textContent = VALUES[r];
+      const qi = document.createElement("input");
+      qi.value = q;
+      qi.placeholder = "Question";
+      qi.oninput = () => { data[ci].qs[r] = qi.value; save(); };
+      row.append(pts, qi);
+      g.appendChild(row);
+    });
+    editRows.appendChild(g);
+  });
+}
+
+document.getElementById("resetBtn").onclick = () => { done = new Set(); save(); drawBoard(); };
+document.getElementById("zeroBtn").onclick = () => { PLAYERS.forEach(p => scores[p]=0); save(); drawScores(); };
+
+load(); drawBoard(); drawScores(); drawEditor();
+</script>
+</body>
+</html>
